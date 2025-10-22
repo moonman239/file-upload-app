@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { writeFile } from "fs/promises";
+import {put} from "@vercel/blob";
 export async function POST(request: NextRequest)
 {
     const formData = await request.formData();
@@ -8,10 +8,12 @@ export async function POST(request: NextRequest)
     {
         try 
         {
-            // save file to storage.
+            // save file to Vercel Blob.
             const fileContents = Buffer.from(await file.arrayBuffer());
-            await writeFile("./uploads/" + file.name,fileContents);
-            return new NextResponse("file uploaded");
+            const {url} = await put("userUploads/" + file.name,fileContents, {access:"public"}); // interestingly similar to "writeFile" from earlier
+            // all blobs are public - do NOT upload anything private.
+            console.log(`file uploaded to ${url}`);
+            return NextResponse.json({url});
         }
         catch (e)
         {
